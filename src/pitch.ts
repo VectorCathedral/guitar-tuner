@@ -10,7 +10,7 @@ export function detectPitch(
   if (rms < 0.01) return null;
 
   const minLag = Math.floor(sampleRate / 500);
-  const maxLag = Math.floor(sampleRate / 70);
+  const maxLag = Math.floor(sampleRate / 50);
   let bestLag = -1;
   let bestScore = 0;
 
@@ -24,6 +24,18 @@ export function detectPitch(
       bestLag = lag;
     }
   }
-  if (bestLag == -1) return null;
+  if (bestLag === -1) return null;
   return sampleRate / bestLag;
+}
+
+export function foldToTarget(freq: number, target: number): number {
+  let f = freq;
+  while (f > target * Math.SQRT2) f /= 2;
+  while (f < target / Math.SQRT2) f *= 2;
+  return f;
+}
+
+export function centsFromTarget(freq: number, target: number): number {
+  const f = foldToTarget(freq, target);
+  return Math.round(1200 * Math.log2(f / target));
 }
